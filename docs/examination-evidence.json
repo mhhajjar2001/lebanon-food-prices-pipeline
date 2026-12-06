@@ -157,12 +157,12 @@
   "native_powerpoint_charts_verified": 4,
   "defense_questions": 41,
   "deliverable_sha256": {
-    "Final_Report.pdf": "5caef74c2dc11fd57ae9403119a866e6c1dd477fbb5b4a7e8e08af448673f9f2",
-    "Final_Presentation.pdf": "87e6c9e47fdfc3e924a47ab660187996ba51c8f4ba5eb1960b37dd2555ea8a27",
+    "Final_Report.pdf": "becd636c90f153a97269fb6d1a0a8d69592297c25548c40e9e346f95f35cb9be",
+    "Final_Presentation.pdf": "65f9e464428a68bd33eb0a8805a4016c446bee47d8e7ae7837c01c9a1696430d",
     "dashboard.png": "88ba9bad38706f128a0ce01eec227b092081913b247904dcd1d2960640c0881f",
     "report-source/figures/regional-index.pdf": "6a6db42e5e4fb9d4858701f76c298609250adf830c866f16350d5e8806601ef8",
     "report-source/figures/dashboard-ranking-crop.png": "702ff905205c1c33cd3efce974f9d302c326ad1434ad7034e56f980ce244c7d3",
-    "report-source/report.tex": "ecd949d25489692505f30cf5adfd068f211add7b0e6d1f3f624e49f4c68cfa07"
+    "report-source/report.tex": "23413362c3209417f739e433f9109822538f186066891297b608d4250bc77427"
   },
   "report_template": {
     "attachment": "whgbbgqzncxb.pdf",
@@ -210,5 +210,54 @@
   "publication_privacy": {
     "identity_removed_from_public_exports": true,
     "editable_deck_retained_locally": true
+  },
+  "hosted_verification": {
+    "commit": "77e1aed3410958b30172cf285a5a85353ff32c39",
+    "runs": [
+      {
+        "url": "https://github.com/mhhajjar2001/lebanon-food-prices-pipeline/actions/runs/47692936961",
+        "event": "push",
+        "duration_seconds": 30,
+        "status": "success",
+        "screenshot": "hosted-evidence/ci-push.png"
+      },
+      {
+        "url": "https://github.com/mhhajjar2001/lebanon-food-prices-pipeline/actions/runs/47693333163",
+        "event": "workflow_dispatch",
+        "duration_seconds": 32,
+        "status": "success",
+        "screenshot": "hosted-evidence/daily-manual-1.png"
+      },
+      {
+        "url": "https://github.com/mhhajjar2001/lebanon-food-prices-pipeline/actions/runs/47693537181",
+        "event": "workflow_dispatch",
+        "duration_seconds": 28,
+        "status": "success",
+        "screenshot": "hosted-evidence/daily-manual-2.png"
+      }
+    ],
+    "ci_pytest_cases_passed": 15,
+    "ci_pytest_seconds": 1.33,
+    "local_rerun_pytest_seconds": 4.87,
+    "daily_cron_utc": "23 3 * * *",
+    "cron_event_observed": false,
+    "history_commit": "98c6787a56333ef1eb36ba005cc1e39124740429",
+    "history_sha256": "15ded0a3de401ac3b254f51888b3a914c08b25214ab413622db72921778680ee",
+    "history_rows": [
+      {
+        "run_id": "1",
+        "started_at_utc": "2026-12-06T19:45:21.839360+00:00",
+        "ended_at_utc": "2026-12-06T19:45:27.467828+00:00",
+        "rows_processed": "40834",
+        "status": "success"
+      },
+      {
+        "run_id": "2",
+        "started_at_utc": "2026-12-06T19:47:19.442397+00:00",
+        "ended_at_utc": "2026-12-06T19:47:22.322679+00:00",
+        "rows_processed": "40834",
+        "status": "success"
+      }
+    ]
   }
 }

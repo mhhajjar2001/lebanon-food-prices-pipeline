@@ -2,7 +2,7 @@
 
 December 6, 2026 · DSC 620 individual project · T1 Food Prices in Lebanese Markets
 
-**Ready for student review and an authorized first push.** The local submission meets the technical requirements and includes the report and defense materials. Hosted Actions, instructor access, the release tag, submission and the oral assessment remain pending. The [requirements matrix](traceability.md) maps the instructor’s brief to files, report sections and slides. The [verification record](verification.md) preserves commands and observed results.
+The repository is published. Hosted CI and two manual daily executions passed. The automatic cron configuration is verified and its first scheduled execution has yet to be observed. The updated evidence package is local and awaits approval for publication. The [requirements matrix](traceability.md) maps the instructor’s brief to the deliverables. [Hosted evidence](hosted-evidence/README.md)
 
 ## Findings and corrections
 
@@ -37,12 +37,12 @@ Estimated **69/70 across the seven locally assessable rubric categories**. The r
 
 ## Bonus assessment
 
-The individual scope on p. 3 says “None required; one earns a bonus.” An individual has **zero mandatory extensions**. Either qualifying extension can meet the bonus condition, and the cap on pp. 3 and 6 is **five points total**. Both implementations are eligible for instructor review. Hosted checks remain pending.
+The individual scope on p. 3 says “None required; one earns a bonus.” An individual has **zero mandatory extensions**. The cap on pp. 3 and 6 is **five points total**. Both implementations meet the configuration requirements. The instructor determines the bonus award.
 
 | Extension | Required behavior | Evidence | Status and remaining verification |
 | --- | --- | --- | --- |
-| Continuous Integration | Run unit tests and a small end-to-end run on every push using GitHub Actions. | [.github/workflows/ci.yml](../.github/workflows/ci.yml). Push and manual triggers, read-only contents, pinned install and portable pytest fixtures. Fifteen cases passed. The isolated intentional CI failure exited 1. | **PARTIAL.** Local pass. Confirm the Actions run on the approved revision for hosted evidence. |
-| Daily Scheduling | Execute automatically every day and write start, end, rows and status to a run-log table. | [.github/workflows/daily.yml](../.github/workflows/daily.yml) and [pipeline runner](../run_pipeline.py). Cron at 03:23 UTC and manual dispatch. The scheduled command enables SQLite logging. Actual success and failure rows survived restore and persistence in two local runner directories. Git operations were stubbed. | **PARTIAL.** Local pass. Confirm hosted dispatch, remote history and the scheduled trigger. |
+| Continuous Integration | Run unit tests and a small end-to-end run on every push using GitHub Actions. | [.github/workflows/ci.yml](../.github/workflows/ci.yml). The hosted push run passed all 15 pytest cases, including the offline end-to-end test. | **PASS.** Hosted push verified. |
+| Daily Scheduling | Execute automatically every day and write start, end, rows and status to a run-log table. | [.github/workflows/daily.yml](../.github/workflows/daily.yml) declares 03:23 UTC daily. The second manual run restored the first run's SQLite row and both remain in the history branch. | **PASS** configuration and hosted persistence. **PENDING** observation of a cron-triggered run. |
 
 ## Report section assessment
 
@@ -78,7 +78,7 @@ The individual scope on p. 3 says “None required; one earns a bonus.” An ind
 | Ranking, trajectories and interactive dashboard | Report p. 6, figures 3–4, and p. 7, figure 5. Slides 7–10. | Preserved the actual filter in a tighter crop. Added eight index trajectories rebased to 100 in 2019. The ranking slide retains all eight exact cumulative values. |
 | Annual CPI comparison and official rate | Report p. 7, figure 5. Slide 9. | The annual percentages and rate levels have separate plots and axes. The national series continue through 2025. |
 | After-2022 coverage and fixed cohort | Report pp. 5 and 8. Slides 11–13. | Added the 2022 and 2023–2025 lentil counts, market-ID explanation and candidate-to-retained comparison. The backup demonstrates the index arithmetic. |
-| Live run, replay and extension history | Report p. 8, table 4. Slides 6 and 14. [Run history table](verification.md#persistent-run-history). | Updated the genuine log to the latest live run. Two same-destination replays matched. The new history table records the saved success and failure. |
+| Live run, replay and extension history | Report p. 8, table 4. Slides 6 and 14. [Hosted run history](hosted-evidence/README.md#persistent-history). | The local log and two matching replays document the pipeline run. The hosted table records both successful manual runs. |
 
 ## Deliverable cleanup
 
@@ -90,7 +90,8 @@ The package keeps one report PDF and LaTeX source, and one slide PDF and PowerPo
 - [ ] Review the AI disclosure and add the changes you personally made. Re-export and recheck pagination if you edit the report. Rehearse the talk and five-minute Q&A using a complete snapshot. [Live-demo and timing guide](demo.md) · [Defense guide](defense-guide.md)
 - [x] Approve publication of the verified project files. The GitHub PDF copies omit the student name and ID. The named originals are retained locally for course submission.
 - [x] Keep the editable Slidesgo PowerPoint local for rehearsal. The presentation PDF retains the template attribution. [Slidesgo licensing terms, §§7–8](https://slidesgo.com/terms-conditions)
-- [ ] After authorization, verify hosted **Pipeline tests** on the default branch. Manually dispatch **Daily live pipeline**, inspect its history branch and confirm a scheduled event when available. Scheduled workflows run on the default branch. [GitHub Actions schedule and dispatch requirements](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- [x] Verify hosted push CI and both manual daily runs, including their persisted SQLite records. [GitHub Actions evidence](hosted-evidence/README.md)
+- [ ] Verify a cron-triggered run when one becomes available.
 - [ ] Tag the reviewed final revision `v1.0` and submit the repository URL, [report PDF](Final_Report.pdf) and [slides PDF](Final_Presentation.pdf) by **December 8, 2026 at 9:00 a.m. Beirut time**.
 
 Repository write operations and publication remain subject to explicit approval.

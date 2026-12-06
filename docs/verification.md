@@ -12,8 +12,8 @@ The final examination used a fresh Windows copy and a newly created Python 3.13.
 | Independent mathematics | Parsed raw CSV and JSON with standard Python. Used `Decimal` to recompute the annual means, indices, ranking and CPI and exchange-rate joins. | 2,184 candidate months, 36 eligible series and 1,728 retained observations. All 32 regional rows and 132 national indicator records matched. |
 | Warehouse | Queried counts, `PRAGMA integrity_check` and `PRAGMA foreign_key_check` in live and replay outputs. | `ok`, zero foreign-key violations, identical logical warehouse after replay. |
 | Dashboard | Started the actual WSGI app on loopback, requested layout and dependencies and called the callback with all eight governorates. Opened a real browser at two viewport widths. | HTTP 200. The eight rankings, regional indices and annual changes, national CPI, and official rates matched expected values. Browser captures checked at 1,150 and 480 px. |
-| CI | Reviewed the Actions push and manual triggers, pinned install and read-only contents. Ran the same pytest command and an isolated deliberate failure. | Suite passed. Intentional failure exited 1. Hosted run pending. |
-| Schedule | Checked cron and dispatch. Syntax-checked and executed the restore and persist Bash bodies with Git stubs across two runner folders. | Actual SQLite history held a 40,834-input success and an induced zero-input failure, both with start and end times. Hosted run pending. |
+| CI | Checked the push trigger and the hosted pytest log, including the suite's offline end-to-end case. An earlier isolated deliberate failure also exited 1. | Hosted push run passed all 15 tests. [Run and screenshot](hosted-evidence/README.md) |
+| Schedule | Checked the 03:23 UTC cron and inspected the hosted SQLite history branch after two manual dispatches. | Both 40,834-input successes persisted across hosted runners. An earlier local probe exercised the failure path. No cron-triggered run was observed. [Hosted records](hosted-evidence/README.md#persistent-history) |
 | Deliverables | Matched the attached report PDF to the published Jennings preview and compared the installed LaTeX rebuild with the final PDF. Exported the supplied Slidesgo deck in PowerPoint and compared the template package parts. Inspected every page and slide, checked hyperlinks and validated the native charts and notes. | The report rebuild matched the text and pixels of all eight pages. The deck retained all three masters, 37 layouts, four theme parts and 25 embedded font files. Twelve main slides cover five two-minute blocks from 0:00–10:00. Three support fallback and Q&A. |
 
 ## Source counts and warehouse
@@ -31,7 +31,7 @@ The SHA-256 below is for the full SQLite dump with `"\n".join(db.iterdump()).enc
 4681eb083fad851ad451a6f8a59b2b06244d7c524593111d6aa85ab51228db10
 ```
 
-## Persistent run history
+## Earlier local run-history probe
 
 These rows survived restore and persistence across two distinct local runner directories. The workflow used stubbed Git storage. The second run deliberately requested a missing snapshot.
 

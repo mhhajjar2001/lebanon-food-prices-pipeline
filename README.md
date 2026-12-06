@@ -99,6 +99,8 @@ $hashSql = "import hashlib, sqlite3; db = sqlite3.connect('data/warehouse.sqlite
 
 ## Daily run history
 
+Hosted CI passed on push. Two manual runs of the daily workflow also passed and both records persisted in SQLite. The automatic schedule is configured for 03:23 UTC daily, and a cron-triggered execution has yet to be observed. [GitHub Actions screenshots, run links and persisted results](docs/hosted-evidence/README.md)
+
 In GitHub, open **Actions → Daily live pipeline → Run workflow** after the workflow has been pushed to the default branch. The cron runs at 03:23 UTC daily (05:23 in Beirut in December, 06:23 during UTC+3). The workflow retrieves the SQLite run history from the `pipeline-run-history` branch if it exists. It downloads fresh data, records the UTC start and end times, input rows and outcome, then saves the run-log file back to the branch even when the Python pipeline exits with an error. The branch holds only the small operational database. The workflow requires permission to write repository contents, as declared in the workflow. GitHub can delay scheduled runs and can disable idle public-repository schedules. Runner setup failures or a job cancelled before the pipeline can write its record appear in GitHub’s Actions history.
 
 To demonstrate the table locally, run the pipeline with `--run-log data/run-history.sqlite`, or download `run-history.sqlite` from the history branch to `data/`. Then run:
