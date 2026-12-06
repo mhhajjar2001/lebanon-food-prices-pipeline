@@ -1,0 +1,267 @@
+% Based on Michael Jennings, Academic Report Template, June 2019, CC BY 4.0.
+% Upstream: https://www.overleaf.com/latex/templates/academic-report-template/whgbbgqzncxb
+% License: https://creativecommons.org/licenses/by/4.0/
+% Changes: course cover text replaces sample institutional material, with repository link.
+% The original IEEE biblatex style uses the BibTeX backend for local compilation.
+% The bibliography runs on to satisfy the course's six-to-eight-page limit.
+% Project handover content, tables and figures replace the sample paragraphs.
+\documentclass{article}
+
+%%%%%%% PACKAGES %%%%%%%%
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{notoccite} %citation number ordering
+\usepackage{lscape} %landscape table
+\usepackage{caption} %add a newline in the table caption
+
+\usepackage[
+backend=bibtex,  %references format (IEEE)
+style=ieee,
+sorting=none
+]{biblatex}
+\addbibresource{references.bib} %rename this to your own bibliography
+\usepackage{booktabs,array,amsmath,float}
+\usepackage[hidelinks]{hyperref}
+\onehalfspace   % 1.5 line spacing
+
+\title{\huge{\textbf{DSC 620 Course Project}} \\
+\LARGE{Regional Food Price Dynamics in Lebanon}}
+\author{DSC 620 Individual Project}
+\date{December 2026}
+
+\begin{document}
+\pagenumbering{roman} % Start roman numbering
+\hypersetup{pageanchor=false}\clearpage\maketitle
+\thispagestyle{empty}
+\begin{center}
+    \large{Lebanese American University \\
+    Data Engineering \textperiodcentered{} Individual Project T1}
+
+    \vspace{1em}
+    \small\url{https://github.com/mhhajjar2001/lebanon-food-prices-pipeline}
+\end{center}
+\newpage
+\hypersetup{pageanchor=true}\setcounter{page}{1}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\newpage
+\pagenumbering{arabic} % Start roman numbering
+
+\section{Question and users}
+WFP monitors food prices in Lebanon to assess market conditions and expenditure baskets \cite{monitor}. When monitoring coverage changes, a simple average can move even if prices at continuing markets hold steady. Food-security analysts, humanitarian teams and policymakers need a consistent comparison to decide which regions warrant closer investigation.
+
+Which Lebanese governorates have experienced the largest percentage increases in comparable staple-food prices since 2019, and how do these trends compare with Lebanon’s annual inflation and official exchange rate?
+
+The fixed panel answers the regional question. The national series contextualize the annual changes. The warehouse retains the intermediate calculations so a maintainer can trace each ranking to the observations that contributed to it.
+
+\section{Sources}
+\begin{table}[!htbp]
+\centering\small
+\caption[Source comparison]{Source comparison for the verified snapshot.}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Attribute} & \textbf{WFP food prices through HDX \cite{hdx}} & \textbf{World Bank Indicators API \cite{cpi}\cite{fx}} \\
+\midrule
+Type & UTF-8 CSV file & Paginated JSON API \\
+Access & Public HDX catalogue lookup and file download. No key. & Public requests for Lebanon CPI and official exchange rate. No key. \\
+Volume & 40,702 observations and 16 fields, August 2012–August 2026. & 132 records, 66 per indicator, 1960–2025. CPI includes unpublished years. \\
+Update frequency & Monthly, as listed by HDX. & Annual indicator observations. Published values may be revised. \\
+Terms of use & CC BY 3.0 IGO. & World Bank data terms \cite{terms}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{What the raw fields reveal}
+WFP provides monthly date strings, market and commodity IDs, governorate, package unit, price type and currency. The pipeline reads dates and IDs as text to flag malformed values before casting. It uses the reported LBP price to measure nominal local-currency change.
+
+WFP had no empty cells or exact duplicates. All records were LBP retail prices, including 76 aggregates. Across 169 observed months it covered 27 market IDs, 33 commodity IDs and 18 units. The 21.66–1,826,360 LBP range spans unrelated items, including a frozen chicken quote and a 20 L petrol quote.
+
+World Bank pages contain paging metadata and nested country, indicator, year and value fields. The rate series had 66 values and CPI had 17 values and 49 source nulls. No exact duplicates appeared, and all matched years had both national values.
+
+On January 15, 2019, WFP recorded actual retail eggs (commodity 92) at 5,029 LBP per 30 pieces in Beirut market 1689. The World Bank's national CPI reading for 2022 was 171.21\%.
+The WFP observation is local and monthly. The national indicator remains annual until regional prices are aggregated.
+
+\section{Architecture}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.99\linewidth]{figures/pipeline.pdf}
+\caption[Source-to-dashboard data flow]{Flow of a verified response into the warehouse and dashboard. Quarantine records rejected observations and their reasons.}
+\end{figure}
+Raw CSV and JSON are preserved as received. Each manifest entry records the source URL, UTC extraction time, record count and SHA-256 digest so a maintainer can replay a fixed revision.
+
+Separate staging tables preserve each source grain and isolate provider-specific cleaning. Quarantine keeps invalid records and reasons. A temporary SQLite file is validated before it replaces the current warehouse. Dash reads one warehouse revision per callback, so a refresh cannot pair a new ranking with an older regional trace.
+
+\section{Extraction}
+HDX returns a catalogue entry from which the extractor selects the Lebanon CSV. It checks the UTF-8 header and counts observations without rewriting the file. It saves the catalogue response and records the stable resource URL.
+
+The WDI extractor queries each indicator independently. Both returned pages of 50 and 16 observations. The extractor verifies page order, advertised totals, distinct country-year keys across pages and final counts.
+
+Requests use 10-second connect and 45-second read timeouts, with up to three retries and backoff for transient failures. The client honors short Retry-After delays on 429 and 503, then aborts if the requested delay exceeds 30 seconds. Replay checks the manifest inventory, SHA-256 digests and expected WDI pages. The manifest and payloads are checked again before loading.
+
+The client identifies itself with an academic User-Agent. This snapshot used six requests. Failure logs name the stable URL or failed check. A failed extraction leaves the latest successful warehouse available, and the maintainer can replay a verified directory under \texttt{data/raw}.
+
+\section{Transformation and data quality}
+Staging profiles each source before cleaning. It trims text, standardizes labels, normalizes placeholders and derives the monthly key. It keeps finite positive food quotes, deduplicates exact records and quarantines conflicting monthly keys. WDI staging casts year and value, preserves unpublished values as null and checks the country-year-indicator key.
+
+\begin{table}[!htbp]
+\centering\small
+\caption[Row reconciliation]{Reconciliation from source observations to staging and analysis.}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.320\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.350\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.330\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Step} & \textbf{WFP} & \textbf{World Bank} \\
+\midrule
+Extracted and staged & 40,702 received; 40,702 staged & 132 received; 132 staged \\
+Live quarantine / normalized duplicates & 0 / 0 & 0 / 0 \\
+Fact scope or reported values & 22,993 facts. Excluded: 12,839 pre-2019, 76 aggregate and 4,794 outside food scope. & 83 reported values; 49 source nulls \\
+Final regional comparison & 2,184 candidate months; 1,728 retained & 32 regional country-year matches; 0 unmatched \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{A balanced two-staple panel}
+The fact table keeps actual retail food quotes in LBP from 2019 onward. The analysis restricts it to red lentils per kg and eggs per 30 pieces. A market–commodity–package series needs 12 distinct months in every year from 2019 to 2022. This leaves 36 series, with the same markets contributing each year.
+
+For series \(s\) in year \(t\), \(\overline{P}_{s,t}\) is the mean of 12 monthly prices. Each series is normalized to its own 2019 mean. Within governorate \(g\), average the eligible market indices per staple and weight the two staple means equally. The resulting index \(B\) gives neither staple an advantage from a larger number of markets.
+
+\begin{equation}
+I_{s,t}=100\frac{\overline P_{s,t}}{\overline P_{s,2019}},\qquad B_{g,t}=\tfrac{1}{2}(\overline I_{g,\mathrm{eggs},t}+\overline I_{g,\mathrm{lentils},t})
+\end{equation}
+\begin{equation}
+\Delta^{\mathrm{cum}}_{g,t}=B_{g,t}-100,\qquad \Delta^{\mathrm{annual}}_{g,t}=100\left(\frac{B_{g,t}}{B_{g,t-1}}-1\right)
+\end{equation}
+After regional aggregation, the two WDI indicators pivot into one row per country-year. A many-to-one left join on LBN and year preserved all 32 regional rows without duplicating annual values across months. The log reports unmatched years and missing measures, and the join retains the regional estimate if either measure is unavailable.
+
+\subsection{Worked example for Beirut}
+The annual mean for 30 eggs rose from 5,119.58 to 121,771.17 LBP. For red lentils it rose from 2,209.33 to 50,684.17 LBP per kg. The 2022 indices are 2,378.54 and 2,294.09. Averaging the unrounded indices gives 2,336.31, or +2,236.31\% from 2019. Using the 2021 index of 768.10 as the denominator in equation (2) gives +204.17\% in 2022 alone.
+
+\subsection{Data quality and quarantine}
+The live run quarantined zero records. Invalid fixtures exercised source locators, raw values and reasons in quarantine. Valid pre-2019, aggregate and nonfood observations remain in staging even though the food analysis excludes them. This distinction makes row reconciliation possible.
+
+\begin{table}[!htbp]
+\centering\small
+\caption[Quality checks]{Results of the 15 logged checks on December 6.}
+\begin{tabular}{@{}p{.39\linewidth}p{.48\linewidth}l@{}}
+\toprule
+\textbf{Check} & \textbf{Observed result} & \textbf{Status} \\
+\midrule
+WFP manifest count & 40,702 parsed = 40,702 recorded & Pass \\
+World Bank manifest count & 132 parsed = 132 recorded & Pass \\
+WFP rows reconcile & 40,702 = 22,993 facts + 17,709 exclusions & Pass \\
+Unique monthly WFP keys & 0 duplicate fact keys & Pass \\
+Required WFP fields & 0 missing required fact fields & Pass \\
+Finite positive WFP prices & 0 nonpositive or nonfinite fact prices & Pass \\
+Valid WFP month format & 0 invalid fact months & Pass \\
+Accepted WFP categories & 0 ineligible fact records & Pass \\
+World Bank rows reconcile & 132 staged, 0 duplicates or rejects & Pass \\
+Unique World Bank keys & 0 duplicate country-year-indicator keys & Pass \\
+Both World Bank indicators staged & 2 indicators present & Pass \\
+Fact load equals scoped WFP rows & 22,993 loaded = 22,993 scoped & Pass \\
+Warehouse foreign keys resolve & 0 violations & Pass \\
+SQLite integrity & \texttt{ok} & Pass \\
+SQL join preserves regional rows & 32 regional rows in, 32 joined rows out & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data model}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/schema.pdf}
+\caption[SQLite star schema]{SQLite price star. PK denotes a primary key. Each linked dimension supplies a foreign key to the fact.}
+\end{figure}
+One fact is an actual monthly retail LBP price keyed by month, market ID, commodity ID and package unit. Each dimension can describe many facts. Retaining the unit keeps package sizes distinct. The verified star has 22,993 prices, 92 months, 27 markets and 28 product--package combinations. Separate annual tables retain the series, staple and governorate aggregates. The comparison view adds national context at country-year grain without duplicating monthly facts.
+
+\section{Results}
+From 2019 to 2022, Beirut led at +2,236.31\%, followed by Mount Lebanon (+2,208.49\%) and Baalbek-El Hermel (+2,170.52\%). Akkar rose least (+1,894.69\%). The ranking measures change from each series' own baseline.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.86\linewidth]{figures/dashboard-ranking-crop.png}
+\caption[Regional cumulative changes]{Cropped dashboard ranking and filter. Nominal change, 2019--2022.}
+\end{figure}
+\begingroup
+\setlength{\intextsep}{4pt}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.78\linewidth]{figures/regional-index.pdf}
+\caption[Regional index trajectories]{Annual governorate index (2019 = 100). Source: WFP/HDX warehouse.}
+\end{figure}
+\endgroup
+\subsection{Annual prices, CPI and the official rate}
+Every regional annual change exceeded CPI in 2020 and 2021. In 2022 the regional range was 160.94–204.17\%, against CPI of 171.21\%. The official rate averaged 1,507.5 LBP/USD in 2019–2022, rose to 13,875.625 in 2023 and reached 89,500 in 2024–2025. The fixed regional panel ends in 2022. National CPI peaked at 221.34\% in 2023 and fell to 14.60\% in 2025. These series compare timing and scale. The analysis does not estimate causal effects.
+
+\subsection{Reading the dashboard}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.83\linewidth]{figures/dashboard-context.png}
+\caption[Live dashboard captures]{Live dashboard with Beirut selected. The upper panel shows Beirut's annual basket growth and national CPI. The lower panel shows the official exchange rate.}
+\end{figure}
+
+The dropdown updates the regional index and annual change. National series keep one observation per Lebanon-year.
+
+\section{Running and reliability}
+With Git and Python 3.13 on Windows, run these PowerShell commands. Sources require no credentials or \texttt{.env} settings. Start Dash after loading at \url{http://127.0.0.1:8050/}.
+
+\begingroup\setstretch{1}
+\begin{verbatim}
+git clone https://github.com/mhhajjar2001/lebanon-food-prices-pipeline
+cd lebanon-food-prices-pipeline
+python -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py run_pipeline.py --run-log data/run-history.sqlite
+& $py -m pytest -q
+# Run Dash in a separate PowerShell opened at the repository root.
+.\.venv\Scripts\python.exe -m dashboard.app
+\end{verbatim}
+\endgroup
+\subsection{Inspect and replay the warehouse}
+\begingroup\setstretch{1}
+\begin{verbatim}
+$snap = Get-ChildItem data/raw/*/manifest.json |
+    Sort-Object DirectoryName -Descending | Select-Object -First 1
+Get-Content data/pipeline.log -Tail 20
+& $py run_pipeline.py --snapshot $snap.DirectoryName --data-dir data/replay
+& $py run_pipeline.py --snapshot $snap.DirectoryName --data-dir data/replay
+& $py -m sqlite3 data/replay/warehouse.sqlite "SELECT COUNT(*) FROM fact_price"
+\end{verbatim}
+\endgroup
+December 6 live log excerpt (timestamps omitted).
+\begingroup\setstretch{1}
+\begin{verbatim}
+INFO Data quality passed: SQL annual join preserves regional rows
+INFO Pipeline finished: success, 40834 rows, 15.60 seconds
+\end{verbatim}
+\endgroup
+\begin{table}[H]
+\centering\small
+\caption[Replay comparison]{Two successive replays to the same warehouse, using the December 6 snapshot.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Measure} & \textbf{First replay} & \textbf{Second replay}\\
+\midrule
+Price facts & 22,993 & 22,993\\
+Governorate-year rows & 32 & 32\\
+Full SQL dump SHA-256 prefix & \texttt{4681eb083fad} & \texttt{4681eb083fad}\\
+\bottomrule
+\end{tabular}
+\end{table}
+Both full dumps matched the live warehouse.
+
+\subsection{Extensions}
+Every push triggers unit tests and an offline end-to-end test. All 15 pytest cases passed locally. Daily scheduling refreshes at 03:23 UTC and persists SQLite start, end, input rows and status on a history branch. Local CI returned exit 1 for an intentional failure. Local runner probes preserved success and failure. See the run-history table in \texttt{docs/verification.md}. Hosted Actions verification remains pending.
+
+\section{Limitations and next steps}
+Akkar and Beirut each have one eligible market per staple. Equal-weight nominal prices cannot estimate household spending, purchasing power or the parallel exchange rate. WFP reports 267 red-lentil kilogram quotes in 2022 and none in 2023--2025. Mount Lebanon's 2025 market ID differs from all six IDs observed there in 2019. National measures are annual. Maintain a coverage report by market and package, validate any later cohort separately, and alert when source or workflow failures persist.
+
+\section{Contributions and AI assistant disclosure}
+This is an individual project. The student approved the research question, sources, 2019--2022 panel and both extensions. OpenAI Codex assisted with implementation, debugging, verification, documentation and preparation of the report and slides. The student is responsible for the submission and defense. This report uses Michael Jennings's Academic Report Template \cite{jennings}.
+
+\begingroup
+\setstretch{1}
+\printbibliography
+\endgroup
+\end{document}

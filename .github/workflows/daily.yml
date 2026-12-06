@@ -1,0 +1,57 @@
+name: Daily live pipeline
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-live-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Restore run history
+        id: restore
+        shell: bash
+        run: |
+          mkdir -p data
+          ref=refs/heads/pipeline-run-history
+          previous=$(git ls-remote origin "$ref" | cut -f1)
+          if [ -n "$previous" ]; then
+            git fetch --no-tags origin "$ref"
+            previous=$(git rev-parse FETCH_HEAD)
+            git show "$previous:run-history.sqlite" > data/run-history.sqlite
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+      - name: Extract, validate and load live data
+        id: pipeline
+        run: python run_pipeline.py --run-log data/run-history.sqlite
+      - name: Persist run history even if the pipeline failed
+        if: ${{ always() && steps.restore.outcome == 'success' && steps.pipeline.outcome != 'skipped' }}
+        shell: bash
+        env:
+          PREVIOUS: ${{ steps.restore.outputs.previous }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          test -s data/run-history.sqlite
+          blob=$(git hash-object -w data/run-history.sqlite)
+          tree=$(printf '100644 blob %s\trun-history.sqlite\n' "$blob" | git mktree)
+          parents=()
+          if [ -n "$PREVIOUS" ]; then parents=(-p "$PREVIOUS"); fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Record pipeline run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT")
+          git push origin "$commit:refs/heads/pipeline-run-history"

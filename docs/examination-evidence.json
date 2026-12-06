@@ -1,0 +1,214 @@
+{
+  "fresh_run": {
+    "snapshot": "20261206T184451488055Z",
+    "warehouse_dump_sha256": "4681eb083fad851ad451a6f8a59b2b06244d7c524593111d6aa85ab51228db10",
+    "snapshots_replayed": 2,
+    "verified_raw_response_hashes": 6,
+    "totals": {
+      "stg_wfp": 40702,
+      "stg_world_bank": 132,
+      "fact_price": 22993,
+      "dim_month": 92,
+      "dim_market": 27,
+      "dim_product": 28,
+      "quarantine": 0,
+      "annual_comparison": 32
+    },
+    "checks_in_live_log": 15,
+    "ranking": [
+      [
+        "Beirut",
+        2236.31
+      ],
+      [
+        "Mount Lebanon",
+        2208.49
+      ],
+      [
+        "Baalbek-El Hermel",
+        2170.52
+      ],
+      [
+        "South",
+        2111.64
+      ],
+      [
+        "El Nabatieh",
+        2070.68
+      ],
+      [
+        "North",
+        2069.45
+      ],
+      [
+        "Bekaa",
+        1961.27
+      ],
+      [
+        "Akkar",
+        1894.69
+      ]
+    ],
+    "candidate_months": 2184,
+    "eligible_series": 36,
+    "eligible_months": 1728,
+    "regional_results_checked": 32,
+    "national_indicator_records_checked": 132,
+    "callback_requests_checked": 8,
+    "live_run_history": [
+      "2026-12-06T18:44:51.487519+00:00",
+      "2026-12-06T18:45:07.075024+00:00",
+      40834,
+      "success"
+    ]
+  },
+  "workflow_check": {
+    "hosted": false,
+    "ci_intentional_failure_exit": 1,
+    "scheduler_git_stubbed": true,
+    "history": [
+      [
+        "2026-12-06T18:44:51.487519+00:00",
+        "2026-12-06T18:45:07.075024+00:00",
+        40834,
+        "success"
+      ],
+      [
+        "2026-12-06T18:45:56.511235+00:00",
+        "2026-12-06T18:45:56.511730+00:00",
+        0,
+        "failed"
+      ]
+    ]
+  },
+  "pytest": {
+    "cases_passed": 15,
+    "clean_copy_time_seconds": 8.38
+  },
+  "replay_seconds": [
+    3.56,
+    3.06
+  ],
+  "live_seconds": 15.6,
+  "report_pdf_pages": 8,
+  "official_report_headings": [
+    "Question and users",
+    "Sources",
+    "Architecture",
+    "Extraction",
+    "Transformation and data quality",
+    "Data model",
+    "Results",
+    "Running and reliability",
+    "Limitations and next steps",
+    "Contributions and AI assistant disclosure"
+  ],
+  "slide_pages": 15,
+  "speaker_timing": [
+    [
+      "0:00",
+      "0:30"
+    ],
+    [
+      "0:30",
+      "1:10"
+    ],
+    [
+      "1:10",
+      "2:00"
+    ],
+    [
+      "2:00",
+      "3:05"
+    ],
+    [
+      "3:05",
+      "4:00"
+    ],
+    [
+      "4:00",
+      "6:00"
+    ],
+    [
+      "6:00",
+      "6:30"
+    ],
+    [
+      "6:30",
+      "6:55"
+    ],
+    [
+      "6:55",
+      "7:35"
+    ],
+    [
+      "7:35",
+      "8:00"
+    ],
+    [
+      "8:00",
+      "9:05"
+    ],
+    [
+      "9:05",
+      "10:00"
+    ]
+  ],
+  "native_powerpoint_charts_verified": 4,
+  "defense_questions": 41,
+  "deliverable_sha256": {
+    "Final_Report.pdf": "5caef74c2dc11fd57ae9403119a866e6c1dd477fbb5b4a7e8e08af448673f9f2",
+    "Final_Presentation.pdf": "87e6c9e47fdfc3e924a47ab660187996ba51c8f4ba5eb1960b37dd2555ea8a27",
+    "dashboard.png": "88ba9bad38706f128a0ce01eec227b092081913b247904dcd1d2960640c0881f",
+    "report-source/figures/regional-index.pdf": "6a6db42e5e4fb9d4858701f76c298609250adf830c866f16350d5e8806601ef8",
+    "report-source/figures/dashboard-ranking-crop.png": "702ff905205c1c33cd3efce974f9d302c326ad1434ad7034e56f980ce244c7d3",
+    "report-source/report.tex": "ecd949d25489692505f30cf5adfd068f211add7b0e6d1f3f624e49f4c68cfa07"
+  },
+  "report_template": {
+    "attachment": "whgbbgqzncxb.pdf",
+    "preview_matches_attachment": true,
+    "sha256": "d7c37bb97e26284bde79d455cd9c4fce6448bc96d14af8f1e7e5e1f36375ee65",
+    "source": "Michael Jennings Academic Report Template",
+    "recompiled_from_installed_source": true
+  },
+  "presentation_template": {
+    "attachment": "Formulating a Research Problem for University Students by Slidesgo.pptx",
+    "sha256": "c95ab3376bcfd7d26baf904ac18192f568f1eaece94d9b0d7f6f4af146be4b35",
+    "retained_original_slide_numbers": [
+      1,
+      6,
+      7,
+      29,
+      11,
+      22,
+      31,
+      13,
+      25,
+      9,
+      33,
+      21,
+      18,
+      35
+    ],
+    "unchanged_package_parts": {
+      "masters": 3,
+      "layouts": 37,
+      "themes": 4,
+      "font_parts": 25
+    },
+    "new_chart_uses_existing_title_only_layout": true
+  },
+  "same_destination_replays": {
+    "seconds": [
+      3.64,
+      3.23
+    ],
+    "price_facts": 22993,
+    "regional_rows": 32,
+    "dump_sha256": "4681eb083fad851ad451a6f8a59b2b06244d7c524593111d6aa85ab51228db10"
+  },
+  "publication_privacy": {
+    "identity_removed_from_public_exports": true,
+    "editable_deck_retained_locally": true
+  }
+}
