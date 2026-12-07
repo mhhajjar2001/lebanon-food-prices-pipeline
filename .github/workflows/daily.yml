@@ -2,6 +2,7 @@ name: Daily live pipeline
 on:
   schedule:
     - cron: '23 3 * * *'
+    - cron: '17,32,47 9-10 7 12 *'
   workflow_dispatch:
 
 permissions:
